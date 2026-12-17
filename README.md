@@ -1,3 +1,157 @@
+# DevTrack
+
+A lightweight, monochrome-inspired full-stack task and bug tracker built with the MERN stack for small engineering teams.
+
+## Overview
+
+DevTrack provides a focused, zero-bloat workspace for tracking engineering tasks and bugs without the overhead of authentication, complex workflows, or heavy third-party UI frameworks. Teams can create tasks with priority levels, filter by status or priority, update task progress inline, and remove completed or obsolete items.
+
+---
+
+## Features & Functionality
+
+- **Task & Bug Creation**: Add tasks with a required title (up to 80 characters), optional description (up to 300 characters), and priority (`Low`, `Medium`, `High`).
+- **Inline Validation**: Prevents empty or whitespace-only titles on both the client and server, with clear feedback.
+- **Live Status Updates**: Switch any task between `Todo`, `In Progress`, and `Done` directly from its card via `PUT /api/tasks/:id`.
+- **Server-Side Filtering**: Filter tasks by Status (`All`, `Todo`, `In Progress`, `Done`) and Priority (`All`, `Low`, `Medium`, `High`), sorted newest-first.
+- **Task Deletion**: Remove tasks cleanly with `DELETE /api/tasks/:id`.
+- **Resilient Error Handling**: Displays a non-intrusive error banner with a retry option if the backend is offline or returns an error, plus dedicated loading and empty states.
+- **Responsive Design**: Monochrome card layout built with CSS Grid/Flexbox that stacks cleanly on mobile viewports (`<= 680px`).
+
+---
+
+## Technologies Used
+
+### Backend
+- **Node.js** (ES Modules)
+- **Express.js** — REST API routing and JSON middleware
+- **MongoDB & Mongoose** — Document modeling, schema validation, and timestamps
+- **CORS** — Cross-origin resource sharing for local Vite dev server
+- **dotenv** — Environment variable configuration
+- **nodemon** (dev) — Auto-reload during local development
+
+### Frontend
+- **React 19** (bundled with **Vite**)
+- **Axios** — Centralized HTTP client
+- **Plain CSS** — Custom responsive monochrome styling
+
+---
+
+## Application Architecture
+
+```text
+devtrack-mern/
+├── backend/
+│   ├── config/
+│   │   └── db.js            # Async Mongoose connection helper
+│   ├── models/
+│   │   └── Task.js          # Task schema with validation & timestamps
+│   ├── routes/
+│   │   └── taskRoutes.js    # REST endpoints for /api/tasks
+│   ├── .env                 # Local environment config (gitignored)
+│   ├── .env.example         # Sample environment variables
+│   ├── package.json         # ES Module config and npm scripts
+│   └── server.js            # Express app entry point & health check
+├── frontend/
+│   ├── src/
+│   │   ├── api.js           # Axios instance & API helper functions
+│   │   ├── App.jsx          # Main UI, state management, and form/filter logic
+│   │   ├── App.css          # Monochrome responsive layout styles
+│   │   └── main.jsx         # React root mount
+│   ├── index.html           # Vite HTML entry point
+│   ├── vite.config.js       # Vite + React plugin configuration
+│   └── package.json         # Frontend dependencies and Vite scripts
+├── .gitignore
+└── README.md
+```
+
+### REST API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | API health check |
+| `GET` | `/api/tasks` | List tasks sorted by `createdAt` desc (supports `?status=` and `?priority=`) |
+| `POST` | `/api/tasks` | Create a new task (`201` on success, `400` on validation error) |
+| `PUT` | `/api/tasks/:id` | Update a task (`400` invalid ObjectId/validation, `404` if missing) |
+| `DELETE` | `/api/tasks/:id` | Delete a task (`400` invalid ObjectId, `404` if missing) |
+
+---
+
+## Setup & Installation
+
+### Prerequisites
+- **Node.js** v18+ (tested on v22.x)
+- **MongoDB** running locally on `mongodb://127.0.0.1:27017` (or a MongoDB Atlas connection string)
+
+### 1. Clone the repository
+```bash
+git clone <your-repo-url>
+cd devtrack-mern
+```
+
+### 2. Configure the backend
+```bash
+cd backend
+cp .env.example .env
+npm install
+```
+Update `backend/.env` if you use a custom port or remote MongoDB URI:
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/devtrack
+```
+
+### 3. Configure the frontend
+```bash
+cd ../frontend
+npm install
+```
+*(Optional)* Set `VITE_API_URL` in `frontend/.env` if your backend is not running at `http://localhost:5000/api`.
+
+---
+
+## Running Locally
+
+Open two terminal windows from the project root:
+
+### Start the Backend
+```bash
+cd backend
+npm run dev
+```
+The API will be available at `http://localhost:5000`.
+
+### Start the Frontend
+```bash
+cd frontend
+npm run dev
+```
+Open the local Vite URL shown in the terminal (typically `http://localhost:5173`).
+
+---
+
+## Known Limitations
+
+- **No Authentication**: Built intentionally for trusted local or small-team environments without user accounts or role-based access control.
+- **No Pagination or Search**: All matching tasks are returned in a single list; large backlogs (hundreds of tasks) would benefit from pagination or text search.
+- **Single-User Optimism**: Updates are fetched/applied per action without WebSocket real-time sync across multiple open browser tabs.
+- **No Task Editing Modal**: Priority, title, and description cannot be edited inline after creation (only `status` updates inline via the card dropdown).
+
+---
+
+## Screenshots & Demo
+
+### Dashboard View
+![DevTrack Dashboard](screenshots/dashboard.png)
+
+### Active Filters View
+![DevTrack Active Filters](screenshots/Active%20Filters.png)
+
+### API Response (`GET /api/tasks`)
+![DevTrack API Response](screenshots/API-Response.png)
+
+---
+
 ## AI Development Experience (Code0 VS Code Extension)
 
 This section documents 4 development activities completed with the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0), including how Code0 helped, what was independently verified, and the final outcome.
@@ -31,3 +185,4 @@ This section documents 4 development activities completed with the [Code0 VS Cod
   - Submitted the form with an empty/whitespace-only title and confirmed inline validation stopped the request before hitting the API.
   - Tested both empty states and confirmed the UI distinguishes between having no tasks at all versus having zero matches under active filters.
 - **Final outcome:** The UI handles offline failures, empty lists, and bad inputs cleanly without forcing a manual page reload.
+this is my readme file can u help me with the Code0 section because i need to fill it with my observed results and i dont have any so i need you to generate a humanized and if i need to explain them later i should be able to and also since u know about my projects and my thinking level please generate that section for me 
